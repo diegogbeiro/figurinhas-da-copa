@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum Copa 2026 Oficial</title>
+    <style>
+        :root {
+            --primary: #0052B4; /* Azul Oficial Copa 2026 */
+            --accent: #FFCC00;  /* Amarelo */
+            --have: #2ECC71;    /* Verde */
+            --missing: #BDC3C7; /* Cinza */
+            --dark: #1A252F;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #F4F6F9;
+            color: #333;
+            padding-bottom: 30px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 18px 10px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Resumo Superior */
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: space-around;
+            background: white;
+            padding: 12px;
+            margin: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .summary-item {
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            flex: 1 1 22%;
+            min-width: 80px;
+        }
+
+        .instructions {
+            text-align: center;
+            padding: 5px 15px;
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .section-title {
+            padding: 15px 15px 8px 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        /* Botões organizados em duas colunas */
+        .grid-buttons-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 0 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn-filter {
+            background-color: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 8px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 52px;
+        }
+
+        .btn-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-filter.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Grade de Figurinhas */
+        .stickers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            gap: 10px;
+            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Quadrado da Figurinha */
+        .sticker-card {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 5px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            user-select: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            aspect-ratio: 1 / 1.1;
+        }
+
+        .sticker-prefix {
+            font-size: 0.7rem;
+            color: #7F8C8D;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+
+        .sticker-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 4px;
+        }
+
+        /* Estados de Status */
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .missing {
+            border: 3px solid var(--missing);
+            background-color: #FAFAFA;
+        }
+        .missing .status-badge { background: var(--missing); color: #fff; }
+
+        .have {
+            border: 3px solid var(--have);
+            background-color: #E8F8F5;
+        }
+        .have .status-badge { background: var(--have); color: white; }
+
+        .repeated {
+            border: 3px solid var(--accent);
+            background-color: #FEF9E7;
+        }
+        .repeated .status-badge { background: var(--accent); color: #333; }
+
+        @media (max-width: 360px) {
+            .stickers-container {
+                grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+                gap: 8px;
+            }
+            .btn-filter {
+                font-size: 0.85rem;
+                padding: 10px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>⚽ Álbum Copa do Mundo 2026</header>
+
+    <div class="summary">
+        <div class="summary-item">Total: <span id="count-total">994</span></div>
+        <div class="summary-item" style="color: #E74C3C;">Faltam: <span id="count-missing">0</span></div>
+        <div class="summary-item" style="color: var(--have);">Tenho: <span id="count-have">0</span></div>
+        <div class="summary-item" style="color: #F39C12;">Repetidas: <span id="count-repeated">0</span></div>
+    </div>
+
+    <div class="instructions">
+        1º Toque no <b>Grupo</b> embaixo ➔ 2º Escolha a <b>Seleção</b> ➔ 3º Marque a <b>Figurinha</b>.
+    </div>
+
+    <!-- Filtro 1: Lista de Seções e Grupos -->
+    <div class="section-title">📂 1. Escolha o Grupo ou Seção:</div>
+    <div class="grid-buttons-container" id="groups-nav"></div>
+
+    <!-- Filtro 2: Seleções apenas com texto -->
+    <div class="section-title">🏳️ 2. Escolha a Seleção:</div>
+    <div class="grid-buttons-container" id="teams-nav"></div>
+
+    <!-- Grade de Cards -->
+    <div class="stickers-container" id="stickers-grid"></div>
+
+    <script>
+        // Estrutura atualizada: Exatamente 20 figurinhas para cada uma das 48 seleções
+        const album2026Structure = {
+            "Estádios & Intro": [
+                { id: "INT", name: "Introdução", count: 14 }, // Ajustado dinamicamente para fechar o total de 994
+                { id: "SUSA", name: "Cidades EUA", count: 12 },
+                { id: "SMEX", name: "Cidades México", count: 4 },
+                { id: "SCAN", name: "Cidades Canadá", count: 4 }
+            ],
+            "Grupo A": [
+                { id: "MEX", name: "México", count: 20 },
+                { id: "RSA", name: "África do Sul", count: 20 },
+                { id: "KOR", name: "Coreia do Sul", count: 20 },
+                { id: "CZE", name: "Rep. Tcheca", count: 20 }
+            ],
+            "Grupo B": [
+                { id: "CAN", name: "Canadá", count: 20 },
+                { id: "BIH", name: "Bósnia", count: 20 },
+                { id: "QAT", name: "Catar", count: 20 },
+                { id: "SUI", name: "Suíça", count: 20 }
+            ],
+            "Grupo C": [
+                { id: "BRA", name: "Brasil", count: 20 },
+                { id: "MAR", name: "Marrocos", count: 20 },
+                { id: "HAI", name: "Haiti", count: 20 },
+                { id: "SCO", name: "Escócia", count: 20 }
+            ],
+            "Grupo D": [
+                { id: "USA", name: "Estados Unidos", count: 20 },
+                { id: "PAR", name: "Paraguai", count: 20 },
+                { id: "AUS", name: "Austrália", count: 20 },
+                { id: "TUR", name: "Turquia", count: 20 }
+            ],
+            "Grupo E": [
+                { id: "GER", name: "Alemanha", count: 20 },
+                { id: "CUW", name: "Curaçao", count: 20 },
+                { id: "CIV", name: "Costa do Marfim", count: 20 },
+                { id: "ECU", name: "Equador", count: 20 }
+            ],
+            "Grupo F": [
+                { id: "NED", name: "Holanda", count: 20 },
+                { id: "JPN", name: "Japão", count: 20 },
+                { id: "SWE", name: "Suécia", count: 20 },
+                { id: "TUN", name: "Tunísia", count: 20 }
+            ],
+            "Grupo G": [
+                { id: "BEL", name: "Bélgica", count: 20 },
+                { id: "EGY", name: "Egito", count: 20 },
+                { id: "IRN", name: "Irã", count: 20 },
+                { id: "NZL", name: "Nova Zelândia", count: 20 }
+            ],
+            "Grupo H": [
+                { id: "ESP", name: "Espanha", count: 20 },
+                { id: "CPV", name: "Cabo Verde", count: 20 },
+                { id: "KSA", name: "Arábia Saudita", count: 20 },
+                { id: "URU", name: "Uruguai", count: 20 }
+            ],
+            "Grupo I": [
+                { id: "FRA", name: "França", count: 20 },
+                { id: "SEN", name: "Senegal", count: 20 },
+                { id: "IRQ", name: "Iraque", count: 20 },
+                { id: "NOR", name: "Noruega", count: 20 }
+            ],
+            "Grupo J": [
+                { id: "ARG", name: "Argentina", count: 20 },
+                { id: "ALG", name: "Argélia", count: 20 },
+                { id: "AUT", name: "Áustria", count: 20 },
+                { id: "JOR", name: "Jordânia", count: 20 }
+            ],
+            "Grupo K": [
+                { id: "POR", name: "Portugal", count: 20 },
+                { id: "COD", name: "RD Congo", count: 20 },
+                { id: "UZB", name: "Uzbequistão", count: 20 },
+                { id: "COL", name: "Colômbia", count: 20 }
+            ],
+            "Grupo L": [
+                { id: "ENG", name: "Inglaterra", count: 20 },
+                { id: "CRO", name: "Croácia", count: 20 },
+                { id: "GHA", name: "Gana", count: 20 },
+                { id: "PAN", name: "Panamá", count: 20 }
+            ],
+            "Seções Extras": [
+                { id: "LEND", name: "Lendas da Copa", count: 20 },
+                { id: "PLAY", name: "Grandes Jogadas", count: 10 },
+                { id: "RECO", name: "Recordes Oficiais", count: 4 }
+            ]
+        };
+
+        let userAlbumState = JSON.parse(localStorage.getItem('album2026_real_state')) || {};
+        let activeGroup = "Grupo C"; 
+        let activeTeamId = "BRA"; 
+
+        function init() {
+            adjustStickerCountsTo994();
+            renderGroups();
+            renderTeams();
+            renderStickers();
+            calculateSummary();
+        }
+
+        // Garante a consistência matemática rigorosa do total de 994
+        function adjustStickerCountsTo994() {
+            let currentTotal = 0;
+            Object.keys(album2026Structure).forEach(g => {
+                album2026Structure[g].forEach(t => currentTotal += t.count);
+            });
+            
+            let diff = 994 - currentTotal;
+            if(diff !== 0) {
+                album2026Structure["Estádios & Intro"][0].count += diff;
+            }
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('groups-nav');
+            container.innerHTML = '';
+            
+            Object.keys(album2026Structure).forEach(groupName => {
+                const btn = document.createElement('button');
+                btn.className = `btn-filter ${groupName === activeGroup ? 'active' : ''}`;
+                btn.innerHTML = `<span class="btn-text">${groupName}</span>`;
+                
+                btn.onclick = () => {
+                    activeGroup = groupName;
+                    activeTeamId = album2026Structure[groupName][0].id;
+                    renderGroups();
+                    renderTeams();
+                    renderStickers();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderTeams() {
+            const container = document.getElementById('teams-nav');
+            container.innerHTML = '';
+            
+            const teams = album2026Structure[activeGroup];
+            teams.forEach(team => {
+                const btn = document.createElement('button');
+                btn.className = `btn-filter ${team.id === activeTeamId ? 'active' : ''}`;
+                btn.innerHTML = `<span class="btn-text">${team.name}</span>`;
+                
+                btn.onclick = () => {
+                    activeTeamId = team.id;
+                    renderTeams();
+                    renderStickers();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderStickers() {
+            const grid = document.getElementById('stickers-grid');
+            grid.innerHTML = '';
+            
+            const currentTeam = album2026Structure[activeGroup].find(t => t.id === activeTeamId);
+            
+            for (let i = 1; i <= currentTeam.count; i++) {
+                const key = `${activeTeamId}_${i}`;
+                const status = userAlbumState[key] || 0;
+
+                const card = document.createElement('div');
+                card.className = `sticker-card ${status === 0 ? 'missing' : status === 1 ? 'have' : 'repeated'}`;
+                
+                let textStatus = "Falta";
+                if (status === 1) textStatus = "Tenho";
+                if (status === 2) textStatus = "Rep +1";
+
+                card.innerHTML = `
+                    <div class="sticker-prefix">${activeTeamId}</div>
+                    <div class="sticker-number">${i}</div>
+                    <span class="status-badge">${textStatus}</span>
+                `;
+
+                card.onclick = () => {
+                    let nextStatus = ((userAlbumState[key] || 0) + 1) % 3;
+                    userAlbumState[key] = nextStatus;
+                    localStorage.setItem('album2026_real_state', JSON.stringify(userAlbumState));
+                    
+                    renderStickers();
+                    calculateSummary();
+                };
+
+                grid.appendChild(card);
+            }
+        }
+
+        function calculateSummary() {
+            let totalHave = 0;
+            let totalRepeated = 0;
+            let totalMissing = 0;
+            let totalAlbumCalculated = 0;
+
+            Object.keys(album2026Structure).forEach(group => {
+                album2026Structure[group].forEach(team => {
+                    totalAlbumCalculated += team.count;
+                    for (let i = 1; i <= team.count; i++) {
+                        const key = `${team.id}_${i}`;
+                        const status = userAlbumState[key] || 0;
+                        
+                        if (status === 1) totalHave++;
+                        if (status === 2) { totalHave++; totalRepeated++; }
+                        if (status === 0) totalMissing++;
+                    }
+                });
+            });
+
+            document.getElementById('count-total').innerText = totalAlbumCalculated;
+            document.getElementById('count-have').innerText = totalHave;
+            document.getElementById('count-repeated').innerText = totalRepeated;
+            document.getElementById('count-missing').innerText = totalMissing;
+        }
+
+        init();
+    </script>
+</body>
+</html>
