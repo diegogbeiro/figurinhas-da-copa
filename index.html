@@ -10,6 +10,7 @@
             --accent: #FFCC00;  /* Amarelo */
             --have: #2ECC71;    /* Verde */
             --missing: #BDC3C7; /* Cinza */
+            --danger: #E74C3C;  /* Vermelho */
             --dark: #1A252F;
         }
 
@@ -23,7 +24,7 @@
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background-color: #F4F6F9;
             color: #333;
-            padding-bottom: 30px;
+            padding-bottom: 40px;
         }
 
         header {
@@ -36,17 +37,21 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
-        /* Resumo Superior */
+        /* Resumo Superior e Painel de Porcentagem */
         .summary {
+            background: white;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .summary-stats {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             justify-content: space-around;
-            background: white;
-            padding: 12px;
-            margin: 10px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 12px;
         }
 
         .summary-item {
@@ -55,6 +60,45 @@
             text-align: center;
             flex: 1 1 22%;
             min-width: 80px;
+        }
+
+        /* Barra de Progresso Visual */
+        .progress-container {
+            background-color: #E5E7E9;
+            border-radius: 10px;
+            height: 24px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            margin-top: 5px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            background-color: var(--have);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #111;
+        }
+
+        .percent-sub {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #555;
+            margin-top: 6px;
         }
 
         .instructions {
@@ -70,6 +114,7 @@
             font-size: 1.1rem;
             font-weight: bold;
             color: var(--dark);
+            scroll-margin-top: 10px; /* Evita que a rolagem cole no topo da tela */
         }
 
         /* Botões organizados em duas colunas */
@@ -108,6 +153,46 @@
         .btn-filter.active {
             background-color: var(--primary);
             color: white;
+        }
+
+        /* Filtros Especiais de Exibição (Todas / Faltando / Repetidas) */
+        .view-filters-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn-view {
+            flex: 1;
+            background-color: #EBEDEF;
+            border: 2px solid #BDC3C7;
+            color: #566573;
+            padding: 10px 5px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-view.active[data-view="all"] { background-color: #34495E; border-color: #34495E; color: white; }
+        .btn-view.active[data-view="missing"] { background-color: var(--danger); border-color: var(--danger); color: white; }
+        .btn-view.active[data-view="repeated"] { background-color: var(--accent); border-color: var(--accent); color: #2C3E50; }
+
+        /* Mensagem de lista vazia nos filtros */
+        .empty-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 30px 15px;
+            color: #7F8C8D;
+            font-size: 1rem;
+            font-weight: bold;
+            background: white;
+            border-radius: 10px;
+            border: 2px dashed #BDC3C7;
         }
 
         /* Grade de Figurinhas */
@@ -160,22 +245,13 @@
             text-transform: uppercase;
         }
 
-        .missing {
-            border: 3px solid var(--missing);
-            background-color: #FAFAFA;
-        }
+        .missing { border: 3px solid var(--missing); background-color: #FAFAFA; }
         .missing .status-badge { background: var(--missing); color: #fff; }
 
-        .have {
-            border: 3px solid var(--have);
-            background-color: #E8F8F5;
-        }
+        .have { border: 3px solid var(--have); background-color: #E8F8F5; }
         .have .status-badge { background: var(--have); color: white; }
 
-        .repeated {
-            border: 3px solid var(--accent);
-            background-color: #FEF9E7;
-        }
+        .repeated { border: 3px solid var(--accent); background-color: #FEF9E7; }
         .repeated .status-badge { background: var(--accent); color: #333; }
 
         @media (max-width: 360px) {
@@ -183,10 +259,8 @@
                 grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
                 gap: 8px;
             }
-            .btn-filter {
-                font-size: 0.85rem;
-                padding: 10px 4px;
-            }
+            .btn-filter { font-size: 0.85rem; padding: 10px 4px; }
+            .btn-view { font-size: 0.78rem; }
         }
     </style>
 </head>
@@ -194,11 +268,19 @@
 
     <header>⚽ Álbum Copa do Mundo 2026</header>
 
+    <!-- Painel Geral com Barras e Estatísticas de Porcentagem -->
     <div class="summary">
-        <div class="summary-item">Total: <span id="count-total">994</span></div>
-        <div class="summary-item" style="color: #E74C3C;">Faltam: <span id="count-missing">0</span></div>
-        <div class="summary-item" style="color: var(--have);">Tenho: <span id="count-have">0</span></div>
-        <div class="summary-item" style="color: #F39C12;">Repetidas: <span id="count-repeated">0</span></div>
+        <div class="summary-stats">
+            <div class="summary-item">Total: <span id="count-total">994</span></div>
+            <div class="summary-item" style="color: var(--danger);">Faltam: <span id="count-missing">0</span></div>
+            <div class="summary-item" style="color: var(--have);">Tenho: <span id="count-have">0</span></div>
+            <div class="summary-item" style="color: #F39C12;">Repetidas: <span id="count-repeated">0</span></div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-text" id="progress-text">0% Concluído</div>
+        </div>
+        <div class="percent-sub" id="percent-missing-text">Falta 100% para completar o álbum</div>
     </div>
 
     <div class="instructions">
@@ -206,21 +288,28 @@
     </div>
 
     <!-- Filtro 1: Lista de Seções e Grupos -->
-    <div class="section-title">📂 1. Escolha o Grupo ou Seção:</div>
+    <div class="section-title" id="title-groups">📂 1. Escolha o Grupo ou Seção:</div>
     <div class="grid-buttons-container" id="groups-nav"></div>
 
     <!-- Filtro 2: Seleções apenas com texto -->
-    <div class="section-title">🏳️ 2. Escolha a Seleção:</div>
+    <div class="section-title" id="title-teams">🏳️ 2. Escolha a Seleção:</div>
     <div class="grid-buttons-container" id="teams-nav"></div>
+
+    <!-- NOVO: Filtros de Visualização Estendidos -->
+    <div class="section-title">🔍 3. Filtrar Figurinhas da Seleção:</div>
+    <div class="view-filters-container">
+        <button class="btn-view active" data-view="all" onclick="changeStickerView('all')">Ver Todas</button>
+        <button class="btn-view" data-view="missing" onclick="changeStickerView('missing')">Faltando ❌</button>
+        <button class="btn-view" data-view="repeated" onclick="changeStickerView('repeated')">Repetidas 🔁</button>
+    </div>
 
     <!-- Grade de Cards -->
     <div class="stickers-container" id="stickers-grid"></div>
 
     <script>
-        // Estrutura atualizada: Exatamente 20 figurinhas para cada uma das 48 seleções
         const album2026Structure = {
             "Estádios & Intro": [
-                { id: "INT", name: "Introdução", count: 14 }, // Ajustado dinamicamente para fechar o total de 994
+                { id: "INT", name: "Introdução", count: 14 }, 
                 { id: "SUSA", name: "Cidades EUA", count: 12 },
                 { id: "SMEX", name: "Cidades México", count: 4 },
                 { id: "SCAN", name: "Cidades Canadá", count: 4 }
@@ -307,6 +396,7 @@
         let userAlbumState = JSON.parse(localStorage.getItem('album2026_real_state')) || {};
         let activeGroup = "Grupo C"; 
         let activeTeamId = "BRA"; 
+        let currentStickerView = "all"; // Pode ser: all, missing, repeated
 
         function init() {
             adjustStickerCountsTo994();
@@ -316,7 +406,6 @@
             calculateSummary();
         }
 
-        // Garante a consistência matemática rigorosa do total de 994
         function adjustStickerCountsTo994() {
             let currentTotal = 0;
             Object.keys(album2026Structure).forEach(g => {
@@ -344,6 +433,9 @@
                     renderGroups();
                     renderTeams();
                     renderStickers();
+                    
+                    // ROLAGEM AUTOMÁTICA: Move a tela suavemente para as seleções
+                    document.getElementById('title-teams').scrollIntoView({ behavior: 'smooth' });
                 };
                 container.appendChild(btn);
             });
@@ -368,15 +460,35 @@
             });
         }
 
+        function changeStickerView(viewType) {
+            currentStickerView = viewType;
+            
+            // Gerencia os estados visuais dos botões de filtro
+            document.querySelectorAll('.btn-view').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.getAttribute('data-view') === viewType) {
+                    btn.classList.add('active');
+                }
+            });
+            renderStickers();
+        }
+
         function renderStickers() {
             const grid = document.getElementById('stickers-grid');
             grid.innerHTML = '';
             
             const currentTeam = album2026Structure[activeGroup].find(t => t.id === activeTeamId);
+            let stickersShown = 0;
             
             for (let i = 1; i <= currentTeam.count; i++) {
                 const key = `${activeTeamId}_${i}`;
                 const status = userAlbumState[key] || 0;
+
+                // Aplica a lógica do filtro de visualização
+                if (currentStickerView === "missing" && status !== 0) continue;
+                if (currentStickerView === "repeated" && status !== 2) continue;
+
+                stickersShown++;
 
                 const card = document.createElement('div');
                 card.className = `sticker-card ${status === 0 ? 'missing' : status === 1 ? 'have' : 'repeated'}`;
@@ -402,6 +514,18 @@
 
                 grid.appendChild(card);
             }
+
+            // Exibe mensagem amigável caso não existam figurinhas naquele filtro escolhido
+            if (stickersShown === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'empty-msg';
+                if (currentStickerView === "missing") {
+                    emptyMsg.innerText = `🎉 Parabéns! Você já tem todas as figurinhas de: ${currentTeam.name}!`;
+                } else if (currentStickerView === "repeated") {
+                    emptyMsg.innerText = `Nenhuma figurinha repetida encontrada em: ${currentTeam.name}.`;
+                }
+                grid.appendChild(emptyMsg);
+            }
         }
 
         function calculateSummary() {
@@ -424,10 +548,19 @@
                 });
             });
 
+            // Cálculos estatísticos de porcentagem aproximada
+            let progressPercent = ((totalHave / totalAlbumCalculated) * 100).toFixed(1);
+            let missingPercent = (100 - progressPercent).toFixed(1);
+
             document.getElementById('count-total').innerText = totalAlbumCalculated;
             document.getElementById('count-have').innerText = totalHave;
             document.getElementById('count-repeated').innerText = totalRepeated;
             document.getElementById('count-missing').innerText = totalMissing;
+
+            // Renderiza os valores na barra de progresso superior
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').innerText = `${progressPercent}% Concluído`;
+            document.getElementById('percent-missing-text').innerText = `Falta ${missingPercent}% para completar o álbum!`;
         }
 
         init();
